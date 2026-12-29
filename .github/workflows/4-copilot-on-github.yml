@@ -18,7 +18,7 @@ env:
 jobs:
   find_exercise:
     name: Find Exercise Issue
-    uses: skills/exercise-toolkit/.github/workflows/find-exercise-issue.yml@v0.4.0
+    uses: skills/exercise-toolkit/.github/workflows/find-exercise-issue.yml@a112ab1e3a1d7f393ee373fea6073ff8d1c2bb41 # v0.4.0
 
   check_step_work:
     name: Check step work
@@ -29,15 +29,15 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
 
       - name: Get response templates
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: skills/exercise-toolkit
           path: exercise-toolkit
-          ref: v0.4.0
+          ref: a112ab1e3a1d7f393ee373fea6073ff8d1c2bb41 # v0.4.0
 
       # START: Check practical exercise
 
@@ -61,15 +61,15 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
 
       - name: Get response templates
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: skills/exercise-toolkit
           path: exercise-toolkit
-          ref: v0.4.0
+          ref: a112ab1e3a1d7f393ee373fea6073ff8d1c2bb41 # v0.4.0
 
       - name: Create comment - add step content
         run: |
@@ -81,7 +81,7 @@ jobs:
   finish_exercise:
     name: Finish Exercise
     needs: [find_exercise, post_review_content]
-    uses: skills/exercise-toolkit/.github/workflows/finish-exercise.yml@v0.4.0
+    uses: skills/exercise-toolkit/.github/workflows/finish-exercise.yml@a112ab1e3a1d7f393ee373fea6073ff8d1c2bb41 # v0.4.0
     with:
       issue-url: ${{ needs.find_exercise.outputs.issue-url }}
 
@@ -92,7 +92,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Disable current workflow
         run: gh workflow disable "${{github.workflow}}"
         env:
