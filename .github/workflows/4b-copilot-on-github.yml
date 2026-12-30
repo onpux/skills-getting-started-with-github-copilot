@@ -34,10 +34,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Get response templates
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          persist-credentials: false
           repository: skills/exercise-toolkit
           path: exercise-toolkit
           ref: a112ab1e3a1d7f393ee373fea6073ff8d1c2bb41 # v0.4.0
