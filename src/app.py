@@ -5,14 +5,28 @@ A super simple FastAPI application that allows students to view and sign up
 for extracurricular activities at Mergington High School.
 """
 
-from fastapi import FastAPI, HTTPException
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import RedirectResponse
 import os
 from pathlib import Path
+from typing import Annotated
 
-app = FastAPI(title="Mergington High School API",
-              description="API for viewing and signing up for extracurricular activities")
+from fastapi import FastAPI, HTTPException, status
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BeforeValidator, EmailStr
+
+
+def normalize_email(value: object) -> object:
+    if isinstance(value, str):
+        return value.strip().lower()
+    return value
+
+
+NormalizedEmail = Annotated[EmailStr, BeforeValidator(normalize_email)]
+
+app = FastAPI(
+    title="Mergington High School API",
+    description="API for viewing and signing up for extracurricular activities",
+)
 
 # Mount the static files directory
 current_dir = Path(__file__).parent
@@ -52,16 +66,36 @@ def get_activities():
     return activities
 
 
-@app.post("/activities/{activity_name}/signup")
-def signup_for_activity(activity_name: str, email: str):
+@app.post(
+    "/activities/{activity_name}/signup",
+    status_code=status.HTTP_201_CREATED,
+)
+def signup_for_activity(
+    activity_name: str,
+    email: NormalizedEmail,
+):
     """Sign up a student for an activity"""
-    # Validate activity exists
     if activity_name not in activities:
-        raise HTTPException(status_code=404, detail="Activity not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Activity not found",
+        )
 
-    # Get the specific activity
     activity = activities[activity_name]
+    normalized_email = str(email).strip().lower()
+    participants = activity["participants"]
 
-    # Add student
-    activity["participants"].append(email)
-    return {"message": f"Signed up {email} for {activity_name}"}
+    if any(participant.strip().lower() == normalized_email for participant in participants):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Already signed up for this activity",
+        )
+
+    if len(participants) >= activity["max_participants"]:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Activity is full",
+        )
+
+    participants.append(normalized_email)
+    return {"message": f"Signed up {normalized_email} for {activity_name}"}
